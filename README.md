@@ -1,95 +1,123 @@
-# CyberShield AI · v0.2
+# CyberShield AI
 
-CyberShield is a privacy-first security dashboard with explainable URL and email triage, optional AI/reputation enrichment, and optional Supabase sign-in. It is independent of AlgoAudit.
+CyberShield AI helps you review suspicious links, emails, text messages and QR codes. It explains which warning signs it found, shows how each one affected the risk score and suggests what to check next. The scanner analyzes the address without visiting the submitted website.
 
-## Start locally (Windows)
+[Quick start](#quick-start) · [Optional integrations](#optional-integrations) · [Browser extension](#browser-extension) · [Development](#development)
 
-From the `hack` workspace:
+## Quick start
 
-```powershell
-.\cyber-shield\start.ps1 -StayOpen
-```
-
-Open http://127.0.0.1:5180. API health: http://127.0.0.1:8780/api/health. The launcher uses CyberShield-specific dependencies if installed; otherwise it reuses the existing AlgoAudit development installations without changing that app. Logs are in `.logs/`.
-
-## Enable the three integrations
-
-A blank, gitignored `cyber-shield/.env` is provided. If absent, copy `.env.example` to `.env`. Do not put private API keys in frontend environment variables, source control, screenshots, or chat. Open the local file:
+Use Python 3.10 or later, Node.js 22 and npm. Run these PowerShell commands from the repository root, the folder containing [start.ps1](start.ps1).
 
 ```powershell
-notepad .\cyber-shield\.env
-```
-
-1. **Gemini:** In Google AI Studio, use https://aistudio.google.com/apikey to obtain an API key for your own project. Set `GEMINI_API_KEY` in `.env`. `GEMINI_MODEL` defaults to `gemini-helium`; change to a supported model you have access to if necessary. The backend uses the Gemini Interactions API with storage opted out. Only sanitized finding titles and score data are sent; no user-entered URL, email body, account identifier or API token is sent in the prompt. The AI never changes the heuristic score.
-2. **VirusTotal:** Get your API key from https://www.virustotal.com/gui/my-apikey and set `VIRUSTOTAL_API_KEY`. Optional lookup uses an existing **URL origin** report via GET; no full paths, query strings, user info, private/reserved URLs, or fresh scan submissions are sent. A missing report is not a safe verdict. Provider quotas and usage terms apply.
-3. **Supabase:** Open https://supabase.com/dashboard, choose/create a project, and copy the Project URL and **publishable** key from its Connect dialog (legacy anon key also accepted). Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Never put a service-role or secret key here. Under Authentication enable the email/password provider; set the Site URL to `http://127.0.0.1:5180` and allow that URL (and `http://localhost:5180` if you use it) as redirect URLs for email confirmation. Email confirmation works according to your project's settings. No schema migration is needed in Supabase for login: scan reports remain in local SQLite, partitioned by the remotely verified Supabase user UUID.
-
-Example (replace the placeholders with your own values locally):
-
-```dotenv
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-helium
-VIRUSTOTAL_API_KEY=
-SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-SUPABASE_PUBLISHABLE_KEY=
-```
-
-Restart both services after editing `.env`, then reload the browser. Use **Integrations & engine** to check configuration. Configured means a key is present, not that a live connection has been validated. Once Supabase is configured, the login/sign-up screen is mandatory; each verified user only sees their own records. If neither Supabase setting is provided, single-user local mode is available. Partial/invalid settings fail closed. Existing anonymous local demo/history stays local and is not silently assigned to an account.
-
-For each scan, opt in to VirusTotal and/or Gemini beside the scan input. Both are off by default and reset after successful scans. External provider failure does not prevent local results. Provider data and Gemini explanations are shown separately in the report and included in JSON export. No live API calls have been verified until your own keys are supplied.
-
-## Standalone installation
-
-From `cyber-shield`:
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-cd ..\frontend
-npm install
-cd ..
+python -m venv backend\.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+npm --prefix frontend install
 .\start.ps1 -StayOpen
 ```
 
-Alternatively, use `python -m uvicorn main:app --host 127.0.0.1 --port 8780` in the backend environment and `npm run dev` in frontend.
+Open [CyberShield AI](http://127.0.0.1:5180/) and keep the launcher window open. A fresh checkout runs in single-user mode without API keys.
 
-## Features and limits
+### Try a scan
 
-- Local URL and email heuristic analysis without visiting suspicious input URLs or opening attachments.
-- Four heuristic severity levels, signal explanations, verification steps, account-scoped report history, search, severity filter, JSON export, and deletion.
-- Explicitly labeled synthetic demos never contact providers.
-- Supabase Auth verifies bearer tokens at `/auth/v1/user` before backend operations. Account isolation lives in SQLite, not a cloud database; cloud-synced storage is future work.
-- URL origins and finding descriptions are stored; raw URL paths, queries, embedded credentials and full email text are not retained. Optional provider outputs are saved with each report.
-- The local heuristic score is not a malware or phishing verdict. Low risk does not establish safety; high risk is not proof of maliciousness. VirusTotal may have no existing report or may be outdated. Gemini output can be inaccurate.
-- Keep this service bound to loopback. Before publicly deploying, add HTTPS, secrets management, request limits and abuse controls, operational monitoring, data-retention policy, and production-reviewed authentication/storage. No deployment or cloud database provisioning has occurred.
+1. In **URL scanner**, paste `https://paypal.com.example.test`.
+2. Expand **Check for a fake website** and enter `paypal.com` as the expected domain.
+3. Leave the external lookups off and select **Run scan**. The report should flag a possible impersonation because the hostname ends in `example.test`.
+4. Download the PDF or reopen the result in **Scan history**. Use **Load demo** to explore the dashboard with synthetic reports.
 
-## Verification
+## Explore the workspace
 
-From `backend`, run `python -m pytest -q` using an environment with pytest and httpx installed. From `frontend`, run `npm run build`. Provider and account-isolation tests mock network responses; live verification requires personal keys and an actual test account.
+| Feature | What you can do |
+| --- | --- |
+| URL, email and SMS analysis | Review suspicious wording, requests for credentials, unusual hostnames and domain mismatches. |
+| QR scanner | Decode an image in the browser and review the destination before scanning it. |
+| File reputation | Calculate a SHA-256 digest locally or paste a digest to request an existing VirusTotal report. |
+| Breach checker | Search the public breach catalog by service or domain. A service listing alone cannot establish personal exposure. |
+| Threat globe | Explore reported victim countries from [Ransomware.live](https://www.ransomware.live/). The globe refreshes every 15 minutes while open. Unmapped reports stay in the total. The separate demo uses fictional data. |
+| Dashboard and reports | Choose visible widgets, compare daily or weekly trends, filter history and export PDF or JSON reports. |
+| Security practice | Try a sample passphrase, take the awareness quiz and review achievements in **My profile**. |
 
-Provider references: https://ai.google.dev/gemini-api/docs/interactions, https://docs.virustotal.com/reference/url-info, https://supabase.com/docs/guides/auth/quickstarts/react, https://supabase.com/docs/guides/getting-started/api-keys.
+Press **Ctrl+K** to switch tools or change the theme. The personal awareness score measures quiz performance only.
 
-## Interactive workspace
+## Optional integrations
 
-Install frontend packages with npm install in cyber-shield/frontend on a fresh checkout. If the original launcher is running, use .\cyber-shield\start.ps1 -RestartApi from the hack directory to update just the API. It checks the API title, port, process lineage and command before stopping the old worker. A normal clean start loads the new routes automatically.
+Create a local settings file from [.env.example](.env.example). The following commands preserve an existing configuration.
 
-Press Ctrl+K for navigation, tools and theme switching. Trends use scan history. The globe displays simulated activity. The personal score reflects quiz answers on this browser only.
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
 
-QR images and sample password checks stay in the browser. Review decoded links before scanning. File lookup sends only a SHA-256 digest to VirusTotal when requested. Gemini chat sends your question, recent messages and any selected report summary. Keep secrets out of chat. PDF reports download locally.
+| Service | Settings in the root `.env` | What leaves the app |
+| --- | --- | --- |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `GEMINI_API_KEY`, `GEMINI_MODEL` | Scan explanations use finding titles and scores. Assistant chat sends your question, recent messages and any selected report summary. |
+| [VirusTotal](https://www.virustotal.com/gui/my-apikey) | `VIRUSTOTAL_API_KEY` | A requested lookup sends the URL origin or file digest. The file stays on your device. |
+| [Supabase](https://supabase.com/dashboard) | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Supabase handles sign-in and token verification. Saved reports remain in local SQLite, scoped to the verified user. |
+| [Have I Been Pwned](https://haveibeenpwned.com/API/v3) | `HIBP_API_KEY` | A personal lookup sends your confirmed account email when you explicitly request it. This requires a subscription. Public catalog search works without that key. |
 
-For the optional browser extension, open chrome://extensions or edge://extensions, enable Developer mode and choose Load unpacked. Select the cyber-shield/extension folder. The extension opens localhost:5180 with the current HTTP(S) origin ready to review. It does not send paths or queries or automatically start a scan.
+For Supabase, enable email and password authentication and add `http://127.0.0.1:5180` as the site and redirect URL. Use a publishable key. Keep service-role credentials out of this project. Leave both Supabase settings blank for local mode. Once configured, signed-out users see the introduction and sign-in screen.
 
-## Threat intelligence and profile
+If you launched the app with the Windows script, open a second PowerShell window in the repository root after changing settings and run the restart command.
 
-The overview refreshes aggregate country counts from https://api.ransomware.live/v2/recentvictims every 15 minutes while mounted. These are reported claims. Geographic markers represent reported victim countries. The optional demo uses synthetic data. Widget visibility and quiz progress stay in this browser per account. The signed-out introduction appears when Supabase is configured.
+```powershell
+.\start.ps1 -RestartApi -StayOpen
+```
 
-Service searches filter a cached public Have I Been Pwned catalog in the browser. To enable account checks, set HIBP_API_KEY in the private cyber-shield/.env and restart the API. Only a confirmed signed-in address is eligible. The explicit personal check sends this email to HIBP and does not store results in scan history. See https://haveibeenpwned.com/API/v3 for subscription requirements.
+Refresh the dashboard and open **Integrations & engine**. A configured key may still fail a live request. Check the [API health endpoint](http://127.0.0.1:8780/api/health) and logs in `.logs/` if the dashboard cannot connect.
 
-Check for a fake website compares the parsed hostname with an optional trusted domain and simple brand rules. It does not inspect web content. Browser extension 1.1 adds address warnings and a copy-origin button. Reload the unpacked extension to update. It uses http://127.0.0.1:5180/.
+## Browser extension
 
-## Experimental URL model
+Start the dashboard, then open `chrome://extensions` or `edge://extensions`. Enable **Developer mode**, select **Load unpacked** and choose the [extension](extension/) directory.
 
-Derived from Mohammad, R. and McCluskey, L. (2012), Phishing Websites, UCI Machine Learning Repository, https://doi.org/10.24432/C51W2X, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Run python backend/train_url.py path/to/phishing+websites.zip with the original UCI 327 archive. This trains a reduced decision tree on URL features only. The parser approximates original feature extraction and cannot verify a page. No URLs are fetched by this model.
+Click the extension on an HTTP or HTTPS page to see basic address warnings. **Copy origin** copies the scheme, hostname and optional port. **Review in CyberShield** opens the local dashboard with that origin prefilled. You choose when to scan. Reload the extension after editing its files.
 
-The fixed random split has 8,844 training rows and 2,211 held-out feature rows. There were 1,132 abstentions, 214 true positives, 636 true negatives, 55 false positives and 174 false negatives. These are dataset results only. No live accuracy is implied. The model cannot establish safety and does not alter the rule score.
+## Interpreting a report
+
+Local rules add points up to a maximum of 100. Use the score to prioritize review. It does not estimate the probability of phishing.
+
+| Low | Medium | High | Critical |
+| --- | --- | --- | --- |
+| 0–29 | 30–59 | 60–79 | 80–100 |
+
+A low score cannot establish safety. The fake website check compares hostnames and looks for common impersonation patterns. It cannot inspect a page's contents. Provider reports can be outdated, and generated explanations can contain errors.
+
+### Experimental URL classifier
+
+The [decision tree](backend/url_model.json) uses URL structure and reports its result separately from the rule score. It was trained on 8,844 rows from the UCI Phishing Websites dataset. Of 2,211 held-out rows, 1,132 were inconclusive. The other results included 214 true positives, 636 true negatives, 55 false positives and 174 false negatives. These figures describe a fixed dataset split. Performance on current websites is unknown.
+
+To reproduce the model, download the original UCI dataset archive and run `python backend/train_url.py path/to/phishing+websites.zip`. This replaces the model file.
+
+**Dataset** — Mohammad, R. and McCluskey, L. (2012). [Phishing Websites](https://doi.org/10.24432/C51W2X), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CyberShield uses a subset of the features and approximates their extraction from submitted URLs.
+
+## Privacy and storage
+
+- Keep the app on loopback. Single-user mode has no login. A public deployment needs access controls, HTTPS, rate limits and a retention policy.
+- The backend keeps reports in `backend/scans.db`. Reports include URL origins, findings and optional provider results. Raw message bodies, embedded URL credentials, paths and queries are omitted from saved scan targets.
+- Widget preferences and quiz progress stay in browser storage. Exported reports are separate files. Review them before sharing.
+- Keep private keys in the root `.env`. Never put them in browser code, screenshots or commits. Use only sample passwords in the strength checker.
+
+## Development
+
+| Directory | Responsibilities |
+| --- | --- |
+| [frontend](frontend/) | React, Vite, Three.js, D3, Motion and browser-side report export |
+| [backend](backend/) | FastAPI, local scoring, SQLite, provider clients and automated tests |
+| [extension](extension/) | Manifest V3 browser popup and dashboard handoff |
+
+To start the services manually, run each command in a separate terminal from the repository root after installing dependencies.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8780
+```
+
+```powershell
+npm --prefix frontend run dev
+```
+
+The running API exposes [interactive endpoint documentation](http://127.0.0.1:8780/docs). To run the backend tests, check the extension script and build the frontend, use the following commands.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pip install pytest
+.\backend\.venv\Scripts\python.exe -m pytest backend -q
+node --check extension/popup.js
+npm --prefix frontend run build
+```
