@@ -1,0 +1,73 @@
+{
+  "source": "UCI 327",
+  "holdout": {
+    "inconclusive": 1132,
+    "false_positive": 55,
+    "true_negative": 636,
+    "false_negative": 174,
+    "true_positive": 214
+  },
+  "tree": {
+    "bad": 3890,
+    "n": 8844,
+    "feature": 6,
+    "children": {
+      "-1": {
+        "bad": 1475,
+        "n": 2691
+      },
+      "0": {
+        "bad": 1779,
+        "n": 2893,
+        "feature": 0,
+        "children": {
+          "-1": {
+            "bad": 807,
+            "n": 1101,
+            "feature": 2,
+            "children": {
+              "-1": {
+                "bad": 186,
+                "n": 335,
+                "feature": 3,
+                "children": {
+                  "-1": {
+                    "bad": 66,
+                    "n": 87
+                  },
+                  "1": {
+                    "bad": 120,
+                    "n": 248
+                  }
+                }
+              },
+              "1": {
+                "bad": 621,
+                "n": 766
+              }
+            }
+          },
+          "1": {
+            "bad": 972,
+            "n": 1792,
+            "feature": 3,
+            "children": {
+              "-1": {
+                "bad": 139,
+                "n": 184
+              },
+              "1": {
+                "bad": 833,
+                "n": 1608
+              }
+            }
+          }
+        }
+      },
+      "1": {
+        "bad": 636,
+        "n": 3260
+      }
+    }
+  }
+}

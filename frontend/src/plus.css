@@ -1,0 +1,230 @@
+.welcome {
+  margin: 0 !important;
+  width: 100%;
+  min-height: 100svh;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 5vw, 90px);
+  background:
+    radial-gradient(ellipse at 75% 46%, #0e4d50, transparent 48%), #081420;
+  color: #effffa;
+}
+.welcome header,
+.welcome footer,
+.welcome footer span,
+.layout-choice > div,
+.layout-choice label,
+.add-on form {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.welcome header,
+.welcome footer {
+  justify-content: space-between;
+}
+.welcome section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin: 48px 0;
+}
+.welcome small,
+.welcome em,
+.welcome footer svg,
+.awards .earned,
+.add-on a {
+  color: #53e4c5;
+}
+.welcome small,
+.add-on small {
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 700;
+}
+.welcome h1 {
+  font-size: clamp(48px, 6.8vw, 115px);
+  letter-spacing: -0.06em;
+  line-height: 1.03;
+  margin: 20px 0;
+}
+.welcome em {
+  font-style: normal;
+}
+.welcome p {
+  font-size: clamp(16px, 1.55vw, 22px);
+  max-width: 480px;
+  color: #b6cadb;
+  line-height: 1.6;
+  margin: 0 0 30px;
+}
+.welcome footer {
+  border-top: 1px solid #ffffff24;
+  padding-top: 22px;
+  color: #b5cada;
+  font-size: 14px;
+}
+.sentinel {
+  position: relative;
+  aspect-ratio: 1.3;
+}
+.sentinel canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.back-home {
+  color: var(--soft);
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.layout-choice {
+  margin: 0 0 14px;
+}
+.layout-choice summary {
+  width: fit-content;
+  cursor: pointer;
+  min-height: 34px;
+  font-size: 13px;
+  list-style: none;
+}
+.layout-choice > div {
+  padding: 14px 0;
+}
+.layout-choice label {
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.layout-choice input {
+  accent-color: #28cda7;
+}
+.app .solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.awards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+.add-on article {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #829aae44;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 10px 0;
+}
+.add-on h2,
+.add-on article {
+  overflow-wrap: anywhere;
+}
+.add-on form input {
+  flex: 1;
+  min-width: min(210px, 100%);
+}
+.add-on hr {
+  border: 0;
+  border-top: 1px solid #889daa42;
+  margin: 24px 0;
+}
+.light .add-on a,
+.light .awards .earned {
+  color: #02684e;
+}
+.app .sidebar {
+  overflow-y: auto;
+  transition:
+    transform 0.26s ease,
+    width 0.24s ease;
+}
+.app .sidebar nav {
+  flex-shrink: 0;
+}
+.app .sidebar nav button {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.app .sidebar nav button:hover {
+  transform: translateX(3px);
+}
+.atlas-detail a {
+  color: inherit;
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .welcome section {
+    grid-template-columns: 1fr;
+    margin: 24px 0;
+  }
+  .sentinel {
+    width: min(100%, 340px);
+    justify-self: center;
+    grid-row: 1;
+  }
+  .welcome h1 {
+    font-size: clamp(42px, 12vw, 68px);
+  }
+  .welcome footer {
+    flex-direction: column;
+    align-items: start;
+  }
+  .welcome .wordmark {
+    font-size: 17px;
+  }
+  .welcome header {
+    gap: 6px;
+  }
+  .app .content,
+  .app .panel,
+  .app .insights > * {
+    min-width: 0;
+  }
+  .add-on form button {
+    width: 100%;
+  }
+  .layout-choice > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .sidebar,
+  .app .sidebar nav button {
+    transition: none;
+  }
+}
+
+.compare {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.compare summary {
+  cursor: pointer;
+  color: var(--soft);
+}
+.compare label {
+  display: block;
+  margin: 12px 0 6px;
+}
+.compare p {
+  font-size: 13px;
+  color: var(--soft);
+}
+.atlas-detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.atlas-detail .secondary {
+  font-size: 12px;
+  min-height: 30px;
+}

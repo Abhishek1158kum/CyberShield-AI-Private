@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "CyberShield AI | Check this page",
+  "version": "1.1.0",
+  "description": "Review the current page's origin in your local CyberShield dashboard.",
+  "permissions": [
+    "activeTab"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Review this origin"
+  }
+}
