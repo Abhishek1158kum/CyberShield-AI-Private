@@ -146,7 +146,7 @@ export default function PagesPreview() {
       </header>
       <h1>Browser demo</h1>
       <p>
-        Live API disconnected. Sign-in, saved scans and provider lookups require
+        Browser-only mode. Sign-in, saved scans and provider lookups require
         a hosted CyberShield backend.
       </p>
       <div className="preview-grid">

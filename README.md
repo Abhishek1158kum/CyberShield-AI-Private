@@ -121,6 +121,17 @@ The running API exposes [interactive endpoint documentation](http://127.0.0.1:87
 node --check extension/popup.js
 npm --prefix frontend run build
 ```
+## Deploy on Vercel and Render
+
+Use the stable production URL from the Vercel project rather than a temporary preview URL. The following setup uses the existing private Git repository.
+
+1. In Vercel, set the project's **Root Directory** to `frontend`. The included [vercel.json](frontend/vercel.json) runs `npm run build:pages` and serves `dist`. Leave `VITE_API_ORIGIN` unset for a browser-only demo. No account data or server credentials are needed for the demo.
+2. For the full app, create a Render Blueprint from [render.yaml](render.yaml). Enter the exact Vercel production origin as `CYBERSHIELD_WEB_ORIGIN` (for example `https://my-app.vercel.app`, without a path). Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` on Render. Configure the same frontend URL in Supabase Auth, including the trailing slash in the allowed redirect URL.
+3. Check that the Render URL followed by `/api/health` and `/api/config` returns JSON. Add optional Gemini, VirusTotal and HIBP credentials on Render only. Use fresh keys for hosting.
+4. In Vercel's production environment variables set `VITE_API_ORIGIN` to the Render service origin, for example `https://my-api.onrender.com`. Do not append `/api`. Redeploy the frontend. The browser now requests the API host directly. A 404 at the frontend's own `/api/config` is expected with this split setup.
+
+The free Blueprint is for testing. Its SQLite file can disappear when the service restarts or redeploys. For durable history use a persistent volume and set `CYBERSHIELD_DB` to a writable file on that volume. Keep the service on a single instance and add request limits before opening sign-ups to the public.
+
 ## Deploy the web interface on GitHub Pages
 
 Choose **Settings → Pages → Build and deployment → Source → GitHub Actions** in the repository. Push the workflow to the default branch or choose **Actions → Deploy CyberShield to Pages → Run workflow**. The workflow publishes only the compiled `frontend/dist` directory. Branch publishing from the repository root displays this README instead.

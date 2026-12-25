@@ -130,7 +130,10 @@ const formatDate = (value) =>
   });
 
 const apiOrigin = (import.meta.env.VITE_API_ORIGIN || "").trim().replace(/\/+$/, "");
-const previewOnly = import.meta.env.MODE === "pages" && !apiOrigin;
+const previewOnly = !apiOrigin && (
+  import.meta.env.MODE === "pages" ||
+  (import.meta.env.PROD && window.location.hostname.endsWith(".vercel.app"))
+);
 const PagesPreview = React.lazy(() => import("./PagesPreview.jsx"));
 
 async function fetchApi(path, options = {}, token = null) {

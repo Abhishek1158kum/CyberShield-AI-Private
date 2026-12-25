@@ -25,6 +25,13 @@ export function AuthGate({ children, request }) {
     request("/config")
       .then(async (next) => {
         if (!alive) return;
+        if (typeof next?.supabase?.required !== "boolean")
+          throw new Error("Invalid API configuration");
+        if (import.meta.env.VITE_API_ORIGIN && !next.supabase.required) {
+          setError("This hosted API has sign-in disabled. Configure Supabase on the server before connecting.");
+          setReady(true);
+          return;
+        }
         setConfig(next);
         if (!next.supabase.required) {
           setReady(true);
@@ -66,7 +73,9 @@ export function AuthGate({ children, request }) {
       .catch(() => {
         if (alive) {
           setError(
-            "Cannot reach the CyberShield backend. Start or restart it and try again.",
+            import.meta.env.VITE_API_ORIGIN
+              ? "Cannot load the hosted API. Check /api/config on your API host and the allowed frontend origin, then retry."
+              : "Cannot reach the CyberShield backend. Start or restart it and try again.",
           );
           setReady(true);
         }
