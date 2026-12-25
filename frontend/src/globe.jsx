@@ -98,6 +98,9 @@ export default function Globe({ api }) {
     />
   );
 }
+export function DemoGlobe() {
+ return <World sites={demoSites} />
+}
 function World({ sites, feed, message, toggle }) {
   const reduced = useReducedMotion(),
     ref = useRef(),
@@ -356,9 +359,9 @@ function World({ sites, feed, message, toggle }) {
             "Fictional data for demonstration only."
           )}
         </p>
-        <button className="secondary" onClick={toggle}>
+        {toggle && <button className="secondary" onClick={toggle}>
           {feed ? "View demo" : "Return to feed"}
-        </button>
+        </button>}
       </div>
     </section>
   );

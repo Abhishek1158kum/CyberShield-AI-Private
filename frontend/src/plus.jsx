@@ -11,14 +11,14 @@ import { ShieldScene } from "./depth";
 import { Background } from "./effects";
 import "./plus.css";
 
-export function Welcome({ start }) {
+export function Welcome({ start, preview=false }) {
   return (
     <main className="welcome">
       <Background />
       <header>
         <Wordmark />
         <button className="secondary" onClick={start}>
-          Sign in
+          {preview ? "Try the tools" : "Sign in"}
         </button>
       </header>
       <motion.section
@@ -34,11 +34,10 @@ export function Welcome({ start }) {
             you <em>click.</em>
           </h1>
           <p>
-            Inspect suspicious links, messages and QR codes. See the warning
-            signs and decide what to do next.
+            {preview ? "Practice spotting deceptive links, decode QR codes and test your phishing awareness. These tools run in your browser." : "Inspect suspicious links, messages and QR codes. See the warning signs and decide what to do next."}
           </p>
           <button className="primary" onClick={start}>
-            Open workspace <ArrowRight size={18} />
+            {preview ? "Explore browser demo" : "Open workspace"} <ArrowRight size={18} />
           </button>
         </div>
         <div className="sentinel">
@@ -48,8 +47,8 @@ export function Welcome({ start }) {
       <footer>
         {[
           "Check links without visiting them",
-          "Explore recent ransomware reports",
-          "Download a private PDF report",
+          preview ? "Explore a simulated threat globe" : "Explore recent ransomware reports",
+          preview ? "Download a sample report" : "Download a private PDF report",
         ].map((t) => (
           <span key={t}>
             <ShieldCheck size={20} />

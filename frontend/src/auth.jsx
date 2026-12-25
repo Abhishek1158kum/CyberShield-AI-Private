@@ -135,7 +135,7 @@ function AuthForm({ client, initialError }) {
       if (mode === "signup") {
         const { data, error: err } = await client.auth.signUp({
           ...credentials,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: window.location.origin + window.location.pathname },
         });
         if (err) throw err;
         if (!data.session)

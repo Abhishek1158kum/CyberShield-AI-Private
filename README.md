@@ -121,3 +121,17 @@ The running API exposes [interactive endpoint documentation](http://127.0.0.1:87
 node --check extension/popup.js
 npm --prefix frontend run build
 ```
+## Deploy the web interface on GitHub Pages
+
+Choose **Settings → Pages → Build and deployment → Source → GitHub Actions** in the repository. Push the workflow to the default branch or choose **Actions → Deploy CyberShield to Pages → Run workflow**. The workflow publishes only the compiled `frontend/dist` directory. Branch publishing from the repository root displays this README instead.
+
+With no backend URL configured, Pages displays a browser demo with four local URL checks, a QR decoder, a sample PDF export, a quiz and a simulated globe. The demo does not call the API, save scans or provide account access. Review site visibility before publishing. A private repository can have a public Pages site.
+
+### Connect a hosted backend
+
+1. Use a Python host with HTTPS and a persistent writable volume. Set the service root to `backend`, install with `pip install -r requirements.txt` and start with `python -m uvicorn hosted:app --host 0.0.0.0 --port $PORT`. Use a single instance for SQLite. Set `CYBERSHIELD_DB` to a file on the mounted volume.
+2. On the Python host, configure `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `CYBERSHIELD_WEB_ORIGIN`. For a project site at `https://owner.github.io/project/`, the origin is `https://owner.github.io`. Enter provider secrets only on that host. Apply request limits at the host before enabling public access.
+3. Allow the full Pages URL including the repository path and trailing slash in Supabase Auth redirect settings. Confirm the hosted API responds at `/api/health`.
+4. In GitHub **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_ORIGIN` with the HTTPS API origin, for example `https://api.example.org`. Omit the trailing `/api`. This is public build configuration. Rerun the Pages workflow to rebuild the site. Never put keys in this variable.
+
+To reproduce the static build locally, run `npm --prefix frontend run build:pages` and serve `frontend/dist` with a static web server. The default `npm --prefix frontend run build` still targets the same-origin API.

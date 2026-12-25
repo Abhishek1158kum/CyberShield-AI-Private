@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node vite-runner.mjs --host 127.0.0.1 --port 5180 --strictPort",
     "build": "node vite-runner.mjs build",
+    "build:pages": "node vite-runner.mjs build --mode pages --base ./",
     "preview": "node vite-runner.mjs preview --host 127.0.0.1 --port 5180 --strictPort"
   },
   "dependencies": {

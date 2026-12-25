@@ -129,13 +129,17 @@ const formatDate = (value) =>
     minute: "2-digit",
   });
 
+const apiOrigin = (import.meta.env.VITE_API_ORIGIN || "").trim().replace(/\/+$/, "");
+const previewOnly = import.meta.env.MODE === "pages" && !apiOrigin;
+const PagesPreview = React.lazy(() => import("./PagesPreview.jsx"));
+
 async function fetchApi(path, options = {}, token = null) {
   const headers = {
     "Content-Type": "application/json",
     ...(options.headers || {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
-  const resp = await fetch("/api" + path, { ...options, headers });
+  const resp = await fetch(apiOrigin + "/api" + path, { ...options, headers });
   if (!resp.ok) {
     let detail;
     try {
@@ -1468,8 +1472,8 @@ function App({ config, session, signOut }) {
 
 createRoot(document.getElementById("root")).render(
   <MotionConfig reducedMotion="user">
-    <AuthGate request={fetchApi}>
+    {previewOnly ? <Suspense fallback={<p>Loading CyberShield...</p>}><PagesPreview /></Suspense> : <AuthGate request={fetchApi}>
       {(props) => <App key={props.session?.user?.id || "local"} {...props} />}
-    </AuthGate>
+    </AuthGate>}
   </MotionConfig>,
 );
